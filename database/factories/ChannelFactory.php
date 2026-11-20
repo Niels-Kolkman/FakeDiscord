@@ -25,11 +25,6 @@ class ChannelFactory extends Factory
         ];
     }
 
-    public function voice(): static
-    {
-        return $this->state(fn () => ['type' => Channel::TYPE_VOICE, 'topic' => null]);
-    }
-
     public function announcement(): static
     {
         return $this->state(fn () => ['type' => Channel::TYPE_ANNOUNCEMENT]);

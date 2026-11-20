@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('server_id')->constrained()->cascadeOnDelete();
             $table->string('name', 100);
-            // text | voice | announcement. Kept as a plain string so new types
+            // text | announcement. Kept as a plain string so new types
             // never need an ALTER TABLE (SQLite would have to rebuild the table).
             $table->string('type', 20)->default('text');
             $table->string('topic', 1024)->nullable();

@@ -43,10 +43,10 @@ class ChannelCategoryTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('servers.show', $server))
             ->assertSessionHas('status', 'The category "Text Channels" has been created.');
-        $this->actingAs($owner)->post("/servers/{$server->id}/categories", ['name' => 'Voice'])->assertSessionHasNoErrors();
+        $this->actingAs($owner)->post("/servers/{$server->id}/categories", ['name' => 'Music'])->assertSessionHasNoErrors();
 
         $this->assertSame(
-            [['Text Channels', 0], ['Voice', 1]],
+            [['Text Channels', 0], ['Music', 1]],
             $server->categories()->get()->map(fn (ChannelCategory $c) => [$c->name, $c->position])->all(),
         );
     }

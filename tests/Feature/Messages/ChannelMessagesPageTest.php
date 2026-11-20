@@ -131,17 +131,6 @@ class ChannelMessagesPageTest extends TestCase
             ->assertSee('placeholder="Message #general"', false);
     }
 
-    public function test_voice_channels_have_no_messages_or_composer(): void
-    {
-        $voice = Channel::factory()->create(['server_id' => $this->server->id, 'type' => Channel::TYPE_VOICE, 'name' => 'Lounge']);
-
-        $this->actingAs($this->member)->get($this->channelUrl($voice))
-            ->assertOk()
-            ->assertDontSee('data-channel-messages', false)
-            ->assertDontSee('data-message-form', false)
-            ->assertDontSee('data-typing-indicator', false);
-    }
-
     public function test_text_channels_have_a_polite_live_typing_indicator(): void
     {
         // Typing-indicator.js fills it; empty on page load.

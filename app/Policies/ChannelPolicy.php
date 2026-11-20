@@ -31,7 +31,7 @@ class ChannelPolicy
     }
 
     /**
-     * Send Messages (voice channels are refused by StoreMessageRequest).
+     * Send Messages.
      */
     public function sendMessages(User $user, Channel $channel): bool
     {

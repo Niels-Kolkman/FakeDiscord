@@ -418,8 +418,7 @@ header shows the channel name and **topic**. Everything else needs
 - **Channel settings** (`/servers/{id}/channels/{channel}/settings`): rename,
   change or clear the topic, move to another category (it goes to the bottom of
   that category), or delete. Deleting removes the channel's messages. Invites
-  that pointed at it stay, with no channel. Voice channels keep spaces and
-  capitals in their names and have no topic.
+  that pointed at it stay, with no channel.
 - **Categories** (`/servers/{id}/categories/create` and
   `/servers/{id}/categories/{category}/settings`): create, rename (up to 100
   characters) and delete. Deleting a category keeps its channels and moves them,
@@ -447,9 +446,8 @@ Reverb are not part of this feature.
 
 ## Messages
 
-An open text channel shows its newest 50 messages (`App\Support\MessageFeed`),
+An open channel shows its newest 50 messages (`App\Support\MessageFeed`),
 oldest at the top, with a composer below. Scrolling up loads older messages.
-Voice channels have no messages.
 
 - **History**: `GET /servers/{id}/channels/{channel}/messages` returns one page
   of 50 messages, oldest first, as
@@ -457,8 +455,8 @@ Voice channels have no messages.
   `cursorPaginate()` on the message id, so new messages never shift the older
   pages. Pass `?before={next_cursor}` for the page before. `next_cursor` is
   `null` on the page that holds the first message of the channel. Only cursors
-  the API hands out are accepted (others are a `422`). Needs View Channels; voice
-  channels are a `404`; limited to 60 requests per minute. The channel page
+  the API hands out are accepted (others are a `422`). Needs View Channels;
+  limited to 60 requests per minute. The channel page
   puts the first cursor in `data-older-cursor`.
 - **Infinite scroll**: `resources/js/channel-messages.js` fetches the next older
   page when you are within 400px of the top and prepends it. It keeps your

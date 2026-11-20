@@ -55,7 +55,7 @@ final readonly class MessageFeed
      */
     public static function for(Channel|Conversation|null $channel, int $limit = self::LIMIT, ?Cursor $before = null, ?User $viewer = null): self
     {
-        if ($channel === null || ($channel instanceof Channel && $channel->isVoice())) {
+        if ($channel === null) {
             return self::empty();
         }
 

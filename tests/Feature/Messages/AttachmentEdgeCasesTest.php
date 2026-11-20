@@ -26,7 +26,7 @@ use Tests\TestCase;
 
 /**
  * Edge cases on top of AttachmentTest: case of extensions, every
- * inline image type, voice channels, awkward file names in signed URLs,
+ * inline image type, awkward file names in signed URLs,
  * escaping, broadcast failures, edits, cleanup with a broken disk, the TTL
  * floor and eager loading.
  */
@@ -208,17 +208,6 @@ class AttachmentEdgeCasesTest extends TestCase
 
         $this->assertSame(0, Message::query()->count());
         $this->assertSame(0, MessageAttachment::query()->count());
-        $this->assertSame([], Storage::disk('local')->allFiles());
-    }
-
-    public function test_files_cannot_be_sent_to_a_voice_channel(): void
-    {
-        $voice = Channel::factory()->voice()->create(['server_id' => $this->server->id, 'name' => 'Lounge']);
-
-        $this->postMessage(['attachments' => [$this->gdImage('a.png', 'png')]], $voice)
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['content' => 'You cannot send messages in a voice channel.']);
-
         $this->assertSame([], Storage::disk('local')->allFiles());
     }
 

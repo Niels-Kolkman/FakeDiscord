@@ -34,10 +34,10 @@ final readonly class ChannelLayout
     }
 
     /**
-     * The channel a server opens on: the first one that is not a voice channel.
+     * The channel a server opens on: the first one in sidebar order.
      */
     public function defaultChannel(): ?Channel
     {
-        return $this->channels()->first(fn (Channel $channel): bool => ! $channel->isVoice());
+        return $this->channels()->first();
     }
 }

@@ -250,9 +250,6 @@ class PinTest extends TestCase
     {
         $this->getJson($this->pinsUrl())->assertUnauthorized();
         $this->actingAs($this->stranger)->getJson($this->pinsUrl())->assertForbidden();
-
-        $voice = Channel::factory()->voice()->create(['server_id' => $this->server->id]);
-        $this->actingAs($this->alice)->getJson($this->pinsUrl($voice))->assertNotFound();
     }
 
     public function test_the_channel_page_shows_the_pin_button_to_moderators_only(): void

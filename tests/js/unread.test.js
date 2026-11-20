@@ -202,12 +202,13 @@ test('a first mention shows the badge with a singular label', () => {
 
 // --- initUnread -------------------------------------------------------------
 
-test('subscribes to every text channel in the sidebar, not voice', () => {
-    const { echo } = setup({ items: [channelItem(1), channelItem(2), channelItem(3, { type: 'voice' })] });
+test('subscribes to every channel in the sidebar', () => {
+    const { echo } = setup({ items: [channelItem(1), channelItem(2), channelItem(3, { type: 'announcement' })] });
 
     assert.deepEqual(Object.keys(echo.handlers).sort(), [
         `channel.1 ${MESSAGE_SENT}`,
         `channel.2 ${MESSAGE_SENT}`,
+        `channel.3 ${MESSAGE_SENT}`,
     ]);
 });
 

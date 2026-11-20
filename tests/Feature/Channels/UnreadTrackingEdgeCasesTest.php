@@ -275,17 +275,13 @@ class UnreadTrackingEdgeCasesTest extends TestCase
         $this->assertCount(1, DB::getQueryLog());
     }
 
-    public function test_no_text_channels_means_no_queries(): void
+    public function test_no_channels_means_no_queries(): void
     {
-        $voice = $this->server->channels()->create(['name' => 'Lounge', 'type' => Channel::TYPE_VOICE, 'position' => 60]);
-
         DB::enableQueryLog();
         $empty = UnreadState::forChannels($this->bob, []);
-        $voiceOnly = UnreadState::forChannels($this->bob, [$voice]);
 
         $this->assertCount(0, DB::getQueryLog());
         $this->assertFalse($empty->hasUnread());
-        $this->assertFalse($voiceOnly->hasUnread());
         $this->assertSame([], UnreadState::forServers($this->bob, []));
     }
 

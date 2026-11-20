@@ -81,7 +81,7 @@ class FactoriesAndSeedersTest extends TestCase
         $this->assertTrue($everyone->is_default);
         $this->assertSame('@everyone', $everyone->name);
 
-        $this->assertSame(Channel::TYPE_VOICE, Channel::factory()->voice()->create()->type);
+        $this->assertSame(Channel::TYPE_ANNOUNCEMENT, Channel::factory()->announcement()->create()->type);
         $this->assertSame(Conversation::TYPE_GROUP, Conversation::factory()->group()->create()->type);
         $this->assertNotNull(Conversation::factory()->group()->create()->owner);
     }
@@ -99,7 +99,8 @@ class FactoriesAndSeedersTest extends TestCase
         $this->assertGreaterThan(0, Message::whereNotNull('conversation_id')->count());
 
         foreach (Server::all() as $server) {
-            $this->assertGreaterThanOrEqual(3, $server->channels()->where('type', '!=', Channel::TYPE_VOICE)->count());
+            $this->assertGreaterThanOrEqual(3, $server->channels()->count());
+            $this->assertSame([], array_diff($server->channels()->pluck('type')->all(), [Channel::TYPE_TEXT, Channel::TYPE_ANNOUNCEMENT]));
             $this->assertSame(1, $server->roles()->where('is_default', true)->count());
             $this->assertTrue($server->members()->whereKey($server->owner_id)->exists(), 'owner is a member');
             $this->assertTrue($server->members()->where('username', 'testuser')->exists());
@@ -118,7 +119,7 @@ class FactoriesAndSeedersTest extends TestCase
         $this->assertSame(0, Message::whereNull('channel_id')->whereNull('conversation_id')->count());
         $this->assertSame(0, Message::whereNotNull('channel_id')->whereNotNull('conversation_id')->count());
 
-        // Channel authors are members of that server; nobody posts in voice channels.
+        // Channel authors are members of that server.
         $nonMemberAuthors = DB::table('messages')
             ->join('channels', 'channels.id', '=', 'messages.channel_id')
             ->leftJoin('server_members', function ($join) {
@@ -128,7 +129,6 @@ class FactoriesAndSeedersTest extends TestCase
             ->whereNull('server_members.id')
             ->count();
         $this->assertSame(0, $nonMemberAuthors);
-        $this->assertSame(0, Message::whereHas('channel', fn ($q) => $q->where('type', Channel::TYPE_VOICE))->count());
 
         // DM authors are participants of that conversation.
         $nonParticipantAuthors = DB::table('messages')
