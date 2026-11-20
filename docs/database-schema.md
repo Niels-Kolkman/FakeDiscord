@@ -61,7 +61,7 @@ erDiagram
         bigint server_id FK "cascade"
         bigint category_id FK "nullable, channel_categories, set null"
         string name
-        string type "text|voice|announcement"
+        string type "text|announcement"
         string topic "nullable"
         int position
         boolean is_private "default false"
