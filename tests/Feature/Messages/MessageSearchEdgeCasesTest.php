@@ -298,9 +298,8 @@ class MessageSearchEdgeCasesTest extends TestCase
             ->assertSee('price is <mark class="rounded-sm bg-[#f0b232]/40 text-inherit">$5.00 (approx)</mark>', false);
     }
 
-    public function test_the_channel_list_has_only_this_servers_text_channels(): void
+    public function test_the_channel_list_has_only_this_servers_channels(): void
     {
-        $voice = Channel::factory()->voice()->create(['server_id' => $this->server->id, 'name' => 'voice-room']);
         $other = app(CreateServer::class)->create($this->owner, 'Other');
         $otherChannel = Channel::factory()->create(['server_id' => $other->id, 'name' => 'elsewhere']);
 
@@ -311,7 +310,6 @@ class MessageSearchEdgeCasesTest extends TestCase
         $ids = $channels->modelKeys();
         $this->assertContains($this->general->id, $ids);
         $this->assertContains($this->random->id, $ids);
-        $this->assertNotContains($voice->id, $ids);
         $this->assertNotContains($otherChannel->id, $ids);
     }
 

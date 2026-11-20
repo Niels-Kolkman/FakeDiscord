@@ -32,10 +32,9 @@ class MessageSearchController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        // Only the text channels the member can see (ChannelPolicy::view):
+        // Only the channels the member can see (ChannelPolicy::view):
         // the filter offers them and the search stays inside them.
         $channels = app(PermissionService::class)->visibleChannels($user, $server, $server->channels()
-            ->where('type', '!=', Channel::TYPE_VOICE)
             ->orderBy('position')
             ->orderBy('id')
             ->get());

@@ -269,7 +269,7 @@ class ServerManagementEdgeCasesTest extends TestCase
             $this->addMember($server, $member);
             Invite::factory()->create(['server_id' => $server->id, 'inviter_id' => $owner->id]);
             Ban::factory()->create(['server_id' => $server->id, 'banned_by_id' => $owner->id]);
-            Channel::factory()->voice()->create(['server_id' => $server->id, 'position' => 1]);
+            Channel::factory()->create(['server_id' => $server->id, 'position' => 1]);
             DB::table('role_user')->insert([
                 'role_id' => $server->roles()->value('id'),
                 'user_id' => $member->id,

@@ -55,7 +55,6 @@ class DemoSeeder extends Seeder
                     ['general', Channel::TYPE_TEXT, 'Anything goes'],
                     ['help', Channel::TYPE_TEXT, 'Ask questions, get answers'],
                     ['random', Channel::TYPE_TEXT, null],
-                    ['Voice Lounge', Channel::TYPE_VOICE, null],
                 ],
                 inviteCode: 'lounge',
             );
@@ -69,7 +68,6 @@ class DemoSeeder extends Seeder
                     ['general', Channel::TYPE_TEXT, null],
                     ['screenshots', Channel::TYPE_TEXT, 'Show off your setup'],
                     ['off-topic', Channel::TYPE_TEXT, null],
-                    ['Gaming', Channel::TYPE_VOICE, null],
                 ],
                 inviteCode: 'pixelpals',
             );
@@ -165,10 +163,9 @@ class DemoSeeder extends Seeder
         $moderator->users()->attach($members->first(fn (User $u) => ! $u->is($owner)));
 
         // Like a fresh Discord server: announcements on top, then a "Text
-        // Channels" and a "Voice Channels" category.
+        // Channels" category.
         $categories = [
             Channel::TYPE_TEXT => ChannelCategory::factory()->create(['server_id' => $server->id, 'name' => 'Text Channels', 'position' => 0]),
-            Channel::TYPE_VOICE => ChannelCategory::factory()->create(['server_id' => $server->id, 'name' => 'Voice Channels', 'position' => 1]),
         ];
         $positions = [];
 
@@ -198,12 +195,12 @@ class DemoSeeder extends Seeder
     }
 
     /**
-     * Spread $count messages over the server's text channels during the last
+     * Spread $count messages over the server's channels during the last
      * two weeks, in chronological order (ids ascend with created_at).
      */
     private function seedChannelMessages(Server $server, int $count): void
     {
-        $channels = $server->channels()->where('type', '!=', Channel::TYPE_VOICE)->get();
+        $channels = $server->channels()->get();
         $memberIds = $server->memberships()->pluck('user_id')->all();
 
         /** @var array<int, list<Message>> $recentByChannel */

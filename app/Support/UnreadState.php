@@ -45,9 +45,7 @@ final readonly class UnreadState
     {
         $ids = [];
         foreach ($channels as $channel) {
-            if (! $channel->isVoice()) {
-                $ids[] = (int) $channel->id;
-            }
+            $ids[] = (int) $channel->id;
         }
 
         if ($ids === []) {
@@ -112,7 +110,6 @@ final readonly class UnreadState
 
         $channels = Channel::query()
             ->whereIn('server_id', $servers->keys()->all())
-            ->where('type', '!=', Channel::TYPE_VOICE)
             ->get()
             ->groupBy('server_id');
 

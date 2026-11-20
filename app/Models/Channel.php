@@ -18,8 +18,6 @@ class Channel extends Model
 
     public const TYPE_TEXT = 'text';
 
-    public const TYPE_VOICE = 'voice';
-
     public const TYPE_ANNOUNCEMENT = 'announcement';
 
     public const MAX_NAME_LENGTH = 100;
@@ -67,11 +65,6 @@ class Channel extends Model
         $name = (string) preg_replace('/-{2,}/', '-', $name);
 
         return trim($name, '-');
-    }
-
-    public function isVoice(): bool
-    {
-        return $this->type === self::TYPE_VOICE;
     }
 
     /**

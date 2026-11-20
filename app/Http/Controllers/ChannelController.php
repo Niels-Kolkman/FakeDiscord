@@ -29,7 +29,7 @@ use Illuminate\View\View;
 class ChannelController extends Controller
 {
     /**
-     * Opening a text channel marks it read, before the sidebar
+     * Opening a channel marks it read, before the sidebar
      * works out what is still unread.
      */
     public function show(Request $request, Server $server, Channel $channel, MarkChannelRead $reads): View
@@ -39,9 +39,7 @@ class ChannelController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-        if (! $channel->isVoice()) {
-            $reads->markRead($user, $channel);
-        }
+        $reads->markRead($user, $channel);
 
         return view('servers.show', [
             'server' => $server,

@@ -25,19 +25,4 @@ class UpdateChannelRequest extends StoreChannelRequest
 
         return $channel;
     }
-
-    /**
-     * Voice channel names keep their spaces and capitals, like Discord;
-     * only whitespace runs are collapsed.
-     */
-    protected function normalizeName(string $name): string
-    {
-        $channel = $this->route('channel');
-
-        if ($channel instanceof Channel && $channel->isVoice()) {
-            return (string) preg_replace('/\s+/u', ' ', trim($name));
-        }
-
-        return parent::normalizeName($name);
-    }
 }

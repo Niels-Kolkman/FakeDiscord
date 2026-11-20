@@ -22,22 +22,20 @@
 
     @if ($channel)
         <header class="flex min-h-12 items-center gap-2 border-b border-edge px-4 py-2 shadow-sm">
-            <span aria-hidden="true" class="text-xl text-fg-faint">{{ $channel->isVoice() ? '🔊' : '#' }}</span>
+            <span aria-hidden="true" class="text-xl text-fg-faint">#</span>
             <h1 class="shrink-0 font-semibold text-fg-strong">{{ $channel->name }}</h1>
             @if ($channel->topic)
                 <span aria-hidden="true" class="h-6 w-px shrink-0 bg-line"></span>
                 <p class="truncate text-sm text-fg-muted" title="{{ $channel->topic }}" data-channel-topic>{{ $channel->topic }}</p>
             @endif
             <div class="ml-auto flex shrink-0 items-center gap-2">
-                @unless ($channel->isVoice())
-                    {{-- Pinned messages: the script opens [data-pins-panel]; without it this is the pins page. --}}
-                    <a
-                        href="{{ route('pins.index', [$server, $channel]) }}"
-                        class="shrink-0 rounded px-2 py-1 text-sm text-fg-muted hover:bg-active hover:text-fg-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5865f2] aria-expanded:bg-active aria-expanded:text-fg-strong"
-                        aria-controls="pins-panel"
-                        data-pins-toggle
-                    ><span aria-hidden="true">📌</span> Pinned<span class="sr-only"> messages</span></a>
-                @endunless
+                {{-- Pinned messages: the script opens [data-pins-panel]; without it this is the pins page. --}}
+                <a
+                    href="{{ route('pins.index', [$server, $channel]) }}"
+                    class="shrink-0 rounded px-2 py-1 text-sm text-fg-muted hover:bg-active hover:text-fg-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5865f2] aria-expanded:bg-active aria-expanded:text-fg-strong"
+                    aria-controls="pins-panel"
+                    data-pins-toggle
+                ><span aria-hidden="true">📌</span> Pinned<span class="sr-only"> messages</span></a>
                 {{-- Message search over the whole server; filters are on the results page. --}}
                 <form method="GET" action="{{ route('servers.search', $server) }}" role="search" class="shrink-0" data-header-search>
                     <label for="header-search" class="sr-only">Search {{ $server->name }}</label>
@@ -63,7 +61,7 @@
             $viewerId = (int) auth()->id();
             // Channel permissions (App\Policies\ChannelPolicy).
             $canManageMessages = (bool) auth()->user()?->can('manageMessages', $channel);
-            $canSendMessages = ! $channel->isVoice() && (bool) auth()->user()?->can('sendMessages', $channel);
+            $canSendMessages = (bool) auth()->user()?->can('sendMessages', $channel);
             $canAttachFiles = $canSendMessages && (bool) auth()->user()?->can('attachFiles', $channel);
             // People the viewer blocked: the history already
             // leaves their messages out; this hides live ones and quotes.
@@ -77,13 +75,12 @@
         @include('messages.panel', ['panel' => [
             'target' => 'channel',
             'id' => $channel->id,
-            'enabled' => ! $channel->isVoice(),
             'label' => '#'.$channel->name,
             'historyUrl' => route('messages.index', [$server, $channel]),
             'storeUrl' => route('messages.store', [$server, $channel]),
             'pinsUrl' => route('pins.index', [$server, $channel]),
-            'readUrl' => $channel->isVoice() ? null : route('channels.read', [$server, $channel]),
-            'mentionsUrl' => $channel->isVoice() ? null : route('mentions.index', [$server, $channel]),
+            'readUrl' => route('channels.read', [$server, $channel]),
+            'mentionsUrl' => route('mentions.index', [$server, $channel]),
             'broadcastChannel' => \App\Events\MessageSent::channelName((int) $channel->id),
             'typingChannel' => 'typing.'.$channel->id,
             'start' => 'messages.partials.channel-start',

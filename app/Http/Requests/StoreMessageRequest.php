@@ -127,9 +127,6 @@ class StoreMessageRequest extends FormRequest
         return [
             function (Validator $validator): void {
                 $target = $this->target();
-                if ($target instanceof Channel && $target->isVoice()) {
-                    $validator->errors()->add('content', 'You cannot send messages in a voice channel.');
-                }
 
                 // Attach Files. DMs have no permissions.
                 if ($target instanceof Channel && $this->attachments() !== [] && ! ($this->user()?->can('attachFiles', $target) ?? false)) {

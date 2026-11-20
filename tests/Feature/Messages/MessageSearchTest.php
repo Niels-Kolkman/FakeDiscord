@@ -246,19 +246,16 @@ class MessageSearchTest extends TestCase
             ->assertSee('aria-invalid="true" aria-describedby="search-'.$field.'-error"', false);
     }
 
-    public function test_a_channel_of_another_server_or_a_voice_channel_is_rejected(): void
+    public function test_a_channel_of_another_server_is_rejected(): void
     {
         $other = app(CreateServer::class)->create($this->owner, 'Other');
         /** @var Channel $otherChannel */
         $otherChannel = $other->channels()->firstOrFail();
-        $voice = Channel::factory()->voice()->create(['server_id' => $this->server->id]);
 
-        foreach ([$otherChannel, $voice] as $channel) {
-            $this->search(['q' => 'x', 'channel' => $channel->id])
-                ->assertOk()
-                ->assertViewHas('results', null)
-                ->assertSee('Choose a text channel of this server.');
-        }
+        $this->search(['q' => 'x', 'channel' => $otherChannel->id])
+            ->assertOk()
+            ->assertViewHas('results', null)
+            ->assertSee('Choose a text channel of this server.');
     }
 
     public function test_former_members_can_still_be_searched_by_id(): void

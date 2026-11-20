@@ -291,13 +291,6 @@ class MessageHistoryTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_voice_channels_have_no_history(): void
-    {
-        $voice = Channel::factory()->voice()->create(['server_id' => $this->server->id]);
-
-        $this->history(channel: $voice)->assertNotFound();
-    }
-
     public function test_text_channels_render_the_history_status_and_retry_markup(): void
     {
         $this->actingAs($this->member)->get("/servers/{$this->server->id}/channels/{$this->channel->id}")
@@ -306,18 +299,6 @@ class MessageHistoryTest extends TestCase
             ->assertSee('Loading older messages…')
             ->assertSee('data-history-retry', false)
             ->assertSee('data-jump-latest-count', false);
-    }
-
-    public function test_voice_channels_render_no_history_or_jump_controls(): void
-    {
-        $voice = Channel::factory()->voice()->create(['server_id' => $this->server->id]);
-
-        $this->actingAs($this->member)->get("/servers/{$this->server->id}/channels/{$voice->id}")
-            ->assertOk()
-            ->assertDontSee('data-history-url', false)
-            ->assertDontSee('data-older-cursor', false)
-            ->assertDontSee('data-history-status', false)
-            ->assertDontSee('data-jump-latest', false);
     }
 
     public function test_the_history_payload_has_the_same_shape_as_a_broadcast_message(): void

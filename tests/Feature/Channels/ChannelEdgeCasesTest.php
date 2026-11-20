@@ -224,22 +224,6 @@ class ChannelEdgeCasesTest extends TestCase
         $this->assertNull($channel->fresh()?->category_id);
     }
 
-    public function test_a_voice_channel_name_keeps_punctuation_but_cannot_be_blank(): void
-    {
-        $owner = User::factory()->create();
-        $server = $this->serverOwnedBy($owner);
-        $voice = Channel::factory()->voice()->create(['server_id' => $server->id, 'name' => 'Lounge']);
-
-        $this->actingAs($owner)->patch("/servers/{$server->id}/channels/{$voice->id}", ['name' => " \t "])
-            ->assertSessionHasErrors('name');
-        $this->assertSame('Lounge', $voice->fresh()?->name);
-
-        $this->actingAs($owner)->patch("/servers/{$server->id}/channels/{$voice->id}", ['name' => 'Movie Night! 🎬'])
-            ->assertSessionHasNoErrors();
-        $voice->refresh();
-        $this->assertSame('Movie Night! 🎬', $voice->name);
-    }
-
     public function test_strangers_cannot_open_channel_settings(): void
     {
         $server = $this->serverOwnedBy(User::factory()->create());
@@ -262,12 +246,12 @@ class ChannelEdgeCasesTest extends TestCase
             ->assertSessionHasErrors('name');
         $this->assertSame('Old', $category->fresh()?->name);
 
-        $this->actingAs($owner)->patch("/servers/{$server->id}/categories/{$category->id}", ['name' => "  Voice \n  Rooms  "])
+        $this->actingAs($owner)->patch("/servers/{$server->id}/categories/{$category->id}", ['name' => "  Music \n  Rooms  "])
             ->assertSessionHasNoErrors()
             ->assertSessionHas('status', 'Category saved.');
 
         $category->refresh();
-        $this->assertSame('Voice Rooms', $category->name);
+        $this->assertSame('Music Rooms', $category->name);
         $this->assertSame(3, $category->position);
     }
 
@@ -276,9 +260,9 @@ class ChannelEdgeCasesTest extends TestCase
         $owner = User::factory()->create();
         $server = $this->serverOwnedBy($owner);
 
-        $this->actingAs($owner)->post("/servers/{$server->id}/categories", ['name' => 'VOICE & Stuff!'])->assertSessionHasNoErrors();
+        $this->actingAs($owner)->post("/servers/{$server->id}/categories", ['name' => 'MUSIC & Stuff!'])->assertSessionHasNoErrors();
 
-        $this->assertSame('VOICE & Stuff!', $server->categories()->sole()->name);
+        $this->assertSame('MUSIC & Stuff!', $server->categories()->sole()->name);
     }
 
     public function test_category_names_are_escaped_in_the_sidebar(): void
@@ -369,12 +353,11 @@ class ChannelEdgeCasesTest extends TestCase
             ->assertDontSee('Foreign Category');
     }
 
-    public function test_a_server_with_only_voice_channels_has_no_default_channel(): void
+    public function test_a_server_without_channels_has_no_default_channel(): void
     {
         $owner = User::factory()->create();
         $server = $this->serverOwnedBy($owner);
         $server->channels()->delete();
-        Channel::factory()->voice()->create(['server_id' => $server->id, 'name' => 'Lobby']);
 
         $this->assertNull($server->channelLayout()->defaultChannel());
         $this->actingAs($owner)->get("/servers/{$server->id}")
@@ -402,14 +385,14 @@ class ChannelEdgeCasesTest extends TestCase
         $general->update(['position' => 40]);
         $category = ChannelCategory::factory()->create(['server_id' => $server->id, 'position' => 17]);
         $a = Channel::factory()->create(['server_id' => $server->id, 'category_id' => $category->id, 'position' => 12]);
-        $voice = Channel::factory()->voice()->create(['server_id' => $server->id, 'position' => 30]);
+        $b = Channel::factory()->create(['server_id' => $server->id, 'position' => 30]);
 
         $this->actingAs($owner)->putJson("/servers/{$server->id}/layout", [
-            'uncategorized' => [(string) $voice->id, (string) $general->id],
+            'uncategorized' => [(string) $b->id, (string) $general->id],
             'categories' => [['id' => (string) $category->id, 'channels' => [(string) $a->id]]],
         ])->assertOk();
 
-        $this->assertSame([null, 0], [$voice->fresh()?->category_id, $voice->fresh()?->position]);
+        $this->assertSame([null, 0], [$b->fresh()?->category_id, $b->fresh()?->position]);
         $this->assertSame([null, 1], [$general->fresh()?->category_id, $general->fresh()?->position]);
         $this->assertSame([$category->id, 0], [$a->fresh()?->category_id, $a->fresh()?->position]);
         $this->assertSame(0, $category->fresh()?->position);

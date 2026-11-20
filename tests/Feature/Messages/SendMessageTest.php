@@ -282,18 +282,6 @@ class SendMessageTest extends TestCase
         Event::assertNotDispatched(MessageSent::class);
     }
 
-    public function test_messages_cannot_be_sent_in_a_voice_channel(): void
-    {
-        Event::fake([MessageSent::class]);
-        $voice = Channel::factory()->create(['server_id' => $this->server->id, 'type' => Channel::TYPE_VOICE, 'name' => 'Lounge']);
-
-        $this->postMessage($this->member, ['content' => 'Hello?'], $voice)
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors(['content' => 'You cannot send messages in a voice channel.']);
-
-        $this->assertSame(0, Message::count());
-    }
-
     // --- Access ----------------------------------------------------------
 
     public function test_guests_and_unverified_users_cannot_post(): void

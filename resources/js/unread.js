@@ -155,7 +155,7 @@ export function initUnread({
 
     sidebar.querySelectorAll('[data-channel]').forEach((item) => {
         const channelId = item.dataset.channelId;
-        if (!channelId || item.dataset.channelType === 'voice') return;
+        if (!channelId) return;
 
         echo.private(`channel.${channelId}`).listen(MESSAGE_SENT, (message) => {
             if (!countsAsUnread(message, { userId, blockedUserIds })) return;

@@ -110,8 +110,8 @@ class AccessibilityTest extends TestCase
         $dm = Conversation::factory()->between($this->alice, User::factory()->create())->create();
 
         // (The dashboard uses the auth layout: no navigation to skip.)
-        $voice = $this->server->channels()->create(['name' => 'Lounge', 'type' => Channel::TYPE_VOICE, 'position' => 60]);
-        foreach ([route('friends.index'), route('dms.show', $dm), route('channels.show', [$this->server, $voice])] as $url) {
+        $channel = $this->server->channels()->where('type', Channel::TYPE_TEXT)->orderBy('position')->firstOrFail();
+        foreach ([route('friends.index'), route('dms.show', $dm), route('channels.show', [$this->server, $channel])] as $url) {
             $html = $this->page($url);
             $this->assertSame(1, substr_count($html, 'data-skip-link'), $url);
             $this->assertSame(1, substr_count($html, 'href="#main-content"'), $url);
@@ -164,16 +164,6 @@ class AccessibilityTest extends TestCase
         $sidebar = substr($html, $start, strpos($html, '</nav>', $start) - $start);
         $this->assertSame(1, preg_match_all('#<a[^>]*aria-current="page"#', $sidebar));
         $this->assertMatchesRegularExpression('#<a[^>]*href="'.$href.'"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="'.$href.'"#', $sidebar);
-    }
-
-    public function test_a_voice_channel_has_no_message_announcer(): void
-    {
-        $voice = $this->server->channels()->create(['name' => 'Lounge', 'type' => Channel::TYPE_VOICE, 'position' => 60]);
-
-        $html = $this->page(route('channels.show', [$this->server, $voice]));
-
-        $this->assertStringNotContainsString('data-message-announcer', $html);
-        $this->assertStringContainsString('data-skip-link', $html);
     }
 
     public function test_one_announcer_per_message_panel(): void

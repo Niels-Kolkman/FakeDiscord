@@ -175,7 +175,7 @@ class ChannelManagementTest extends TestCase
 
         $this->actingAs($owner)->post("/servers/{$server->id}/channels", [
             'name' => 'plain',
-            'type' => Channel::TYPE_VOICE,
+            'type' => Channel::TYPE_ANNOUNCEMENT,
             'position' => 99,
             'server_id' => $other->id,
         ])->assertSessionHasNoErrors();
@@ -271,13 +271,12 @@ class ChannelManagementTest extends TestCase
         $this->assertSame('general', $foreign->fresh()?->name);
     }
 
-    public function test_the_server_page_opens_the_first_text_channel_in_sidebar_order(): void
+    public function test_the_server_page_opens_the_first_channel_in_sidebar_order(): void
     {
         $owner = User::factory()->create();
         $server = Server::factory()->create(['owner_id' => $owner->id]);
         ServerMember::factory()->create(['server_id' => $server->id, 'user_id' => $owner->id]);
         $category = ChannelCategory::factory()->create(['server_id' => $server->id, 'position' => 0]);
-        Channel::factory()->voice()->create(['server_id' => $server->id, 'name' => 'Lobby', 'position' => 0]);
         Channel::factory()->create(['server_id' => $server->id, 'category_id' => $category->id, 'name' => 'in-category', 'position' => 0]);
         Channel::factory()->create(['server_id' => $server->id, 'name' => 'uncategorised', 'position' => 5]);
 
@@ -360,22 +359,16 @@ class ChannelManagementTest extends TestCase
         $this->assertSame(3, $channel->fresh()?->position);
     }
 
-    public function test_voice_channels_keep_their_spaces_and_have_no_topic(): void
+    public function test_the_settings_form_shows_the_topic_and_the_naming_hint(): void
     {
         $owner = User::factory()->create();
         $server = $this->serverOwnedBy($owner);
-        $voice = Channel::factory()->voice()->create(['server_id' => $server->id, 'name' => 'Lounge']);
+        $channel = $server->channels()->sole();
 
-        $this->actingAs($owner)->get("/servers/{$server->id}/channels/{$voice->id}/settings")
+        $this->actingAs($owner)->get("/servers/{$server->id}/channels/{$channel->id}/settings")
             ->assertOk()
-            ->assertDontSee('Channel topic');
-
-        $this->actingAs($owner)->patch("/servers/{$server->id}/channels/{$voice->id}", ['name' => '  Gaming   Room ', 'topic' => 'ignored'])
-            ->assertSessionHasNoErrors();
-
-        $voice->refresh();
-        $this->assertSame('Gaming Room', $voice->name);
-        $this->assertNull($voice->topic);
+            ->assertSee('Channel topic')
+            ->assertSee('Lower case, spaces become dashes');
     }
 
     public function test_only_the_owner_can_edit_channels(): void

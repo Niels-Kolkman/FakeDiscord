@@ -54,13 +54,12 @@ class MessageFeedTest extends TestCase
         $this->assertFalse($feed->hasOlder);
     }
 
-    public function test_a_voice_channel_gives_an_empty_feed(): void
+    public function test_a_channel_without_messages_gives_an_empty_feed(): void
     {
-        $voice = Channel::factory()->voice()->create(['server_id' => $this->channel->server_id]);
-        // Even if a voice channel somehow has messages, none are returned.
-        Message::factory()->inChannel($voice)->create();
+        $empty = Channel::factory()->create(['server_id' => $this->channel->server_id]);
+        $this->createMessages(2);
 
-        $feed = MessageFeed::for($voice);
+        $feed = MessageFeed::for($empty);
 
         $this->assertCount(0, $feed->messages);
         $this->assertFalse($feed->hasOlder);

@@ -88,7 +88,6 @@ class DemoDataDetailsTest extends TestCase
 
         $this->assertSame(Channel::TYPE_TEXT, Channel::factory()->create()->type);
         $this->assertSame(Channel::TYPE_ANNOUNCEMENT, Channel::factory()->announcement()->create()->type);
-        $this->assertNull(Channel::factory()->voice()->create()->topic);
 
         $this->assertNull(Message::factory()->create()->edited_at);
         $this->assertNotNull(Message::factory()->edited()->create()->edited_at);

@@ -30,7 +30,7 @@
         @if ($active) aria-current="page" @endif
         @if ($canManage) draggable="false" @endif
     >
-        <span aria-hidden="true" class="w-4 shrink-0 text-center text-lg leading-none text-fg-faint">{{ $channel->isVoice() ? '🔊' : '#' }}</span>
+        <span aria-hidden="true" class="w-4 shrink-0 text-center text-lg leading-none text-fg-faint">#</span>
         <span class="truncate">{{ $channel->name }}</span>
         <span class="sr-only hidden group-data-unread:inline">(unread)</span>
         @if ($channel->is_private)
@@ -42,17 +42,15 @@
         ><span data-mention-count>{{ $mentionCount }}</span><span class="sr-only" data-mention-label> {{ $mentionCount === 1 ? 'mention' : 'mentions' }}</span></span>
     </a>
     @auth
-        @unless ($channel->isVoice())
-            <form method="POST" action="{{ $channelMuted ? route('channels.unmute', [$server, $channel]) : route('channels.mute', [$server, $channel]) }}" class="shrink-0" data-mute-channel-form>
-                @csrf
-                @method($channelMuted ? 'DELETE' : 'PUT')
-                <button type="submit" @if ($canManage) draggable="false" @endif
-                    class="px-1 text-sm text-fg-subtle hover:text-fg-strong focus:opacity-100 {{ $channelMuted ? '' : 'opacity-0 group-hover:opacity-100' }}"
-                    title="{{ $channelMuted ? 'Unmute channel' : 'Mute channel' }}"
-                    aria-pressed="{{ $channelMuted ? 'true' : 'false' }}"
-                ><span aria-hidden="true">🔕</span><span class="sr-only">Mute channel {{ $channel->name }}</span></button>
-            </form>
-        @endunless
+        <form method="POST" action="{{ $channelMuted ? route('channels.unmute', [$server, $channel]) : route('channels.mute', [$server, $channel]) }}" class="shrink-0" data-mute-channel-form>
+            @csrf
+            @method($channelMuted ? 'DELETE' : 'PUT')
+            <button type="submit" @if ($canManage) draggable="false" @endif
+                class="px-1 text-sm text-fg-subtle hover:text-fg-strong focus:opacity-100 {{ $channelMuted ? '' : 'opacity-0 group-hover:opacity-100' }}"
+                title="{{ $channelMuted ? 'Unmute channel' : 'Mute channel' }}"
+                aria-pressed="{{ $channelMuted ? 'true' : 'false' }}"
+            ><span aria-hidden="true">🔕</span><span class="sr-only">Mute channel {{ $channel->name }}</span></button>
+        </form>
     @endauth
     @if ($canManage)
         <a href="{{ route('channels.edit', [$server, $channel]) }}" draggable="false"

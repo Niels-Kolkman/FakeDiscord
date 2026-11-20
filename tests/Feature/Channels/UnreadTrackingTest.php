@@ -118,16 +118,6 @@ class UnreadTrackingTest extends TestCase
         $this->assertTrue($this->state()->isUnread($this->random));
     }
 
-    public function test_voice_channels_are_never_marked_or_unread(): void
-    {
-        $voice = $this->server->channels()->create(['name' => 'Lounge', 'type' => Channel::TYPE_VOICE, 'position' => 60]);
-
-        $this->actingAs($this->bob)->get(route('channels.show', [$this->server, $voice]))->assertOk();
-
-        $this->assertNull($this->marker($voice));
-        $this->assertFalse($this->state()->isUnread($voice));
-    }
-
     public function test_the_marker_never_moves_back(): void
     {
         $first = $this->say($this->random);

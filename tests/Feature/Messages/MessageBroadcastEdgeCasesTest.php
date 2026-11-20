@@ -166,10 +166,8 @@ class MessageBroadcastEdgeCasesTest extends TestCase
     public function test_rejected_posts_never_reach_the_broadcaster(): void
     {
         $spy = $this->spyBroadcaster();
-        $voice = Channel::factory()->create(['server_id' => $this->server->id, 'type' => Channel::TYPE_VOICE]);
 
         $this->postMessage($this->member, ['content' => ''])->assertUnprocessable();
-        $this->postMessage($this->member, ['content' => 'Hi'], $voice)->assertUnprocessable();
         $this->postMessage(User::factory()->create(), ['content' => 'Hi'])->assertForbidden();
 
         $this->assertSame([], $spy->sent);
@@ -220,12 +218,11 @@ class MessageBroadcastEdgeCasesTest extends TestCase
 
     // --- MessageFeed ------------------------------------------------------
 
-    public function test_the_feed_is_empty_without_a_channel_or_for_voice_channels(): void
+    public function test_the_feed_is_empty_without_a_channel(): void
     {
-        $voice = Channel::factory()->create(['server_id' => $this->server->id, 'type' => Channel::TYPE_VOICE]);
-        Message::factory()->inChannel($voice)->create();
+        Message::factory()->inChannel($this->channel)->create();
 
-        foreach ([MessageFeed::for(null), MessageFeed::for($voice), MessageFeed::empty()] as $feed) {
+        foreach ([MessageFeed::for(null), MessageFeed::empty()] as $feed) {
             $this->assertCount(0, $feed->messages);
             $this->assertFalse($feed->hasOlder);
         }

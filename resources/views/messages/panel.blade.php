@@ -8,7 +8,6 @@
     $panel:
         target            'channel' | 'conversation' (data-channel-id or data-conversation-id)
         id                the channel / conversation id
-        enabled           false for a voice channel: only the start header shows
         label             '#general' or '@username', for labels and the placeholder
         historyUrl        GET history (?before=); messages are {historyUrl}/{id}
         storeUrl          POST a new message
@@ -33,29 +32,26 @@
     the script shows it once the last page is loaded.
 --}}
 @php
-    $messagesEnabled = $panel['enabled'] ?? true;
     $messagesUrl = $panel['historyUrl'];
 @endphp
 <section
     class="relative flex min-h-0 flex-1 flex-col"
-    @if ($messagesEnabled)
-        data-channel-messages
-        @if ($panel['target'] === 'conversation') data-conversation-id="{{ $panel['id'] }}" @else data-channel-id="{{ $panel['id'] }}" @endif
-        data-history-url="{{ $panel['historyUrl'] }}"
-        data-older-cursor="{{ $feed->olderCursor }}"
-        data-viewer-id="{{ $viewerId }}"
-        data-blocked-user-ids="{{ json_encode(array_values($blockedUserIds ?? [])) }}"
-        data-viewer-role-ids="{{ json_encode(array_values($viewerRoleIds ?? [])) }}"
-        data-reaction-emoji="{{ json_encode(\App\Support\Reactions::QUICK, JSON_UNESCAPED_UNICODE) }}"
-        @if ($canManageMessages) data-can-manage-messages @endif
-        @if ($canSendMessages) data-can-send-messages @endif
-        @if ($panel['pinsUrl']) data-pins-url="{{ $panel['pinsUrl'] }}" @endif
-        data-broadcast-channel="{{ $panel['broadcastChannel'] }}"
-        data-typing-channel="{{ $panel['typingChannel'] }}"
-        @if ($panel['readUrl'] ?? null) data-read-url="{{ $panel['readUrl'] }}" @endif
-    @endif
+    data-channel-messages
+    @if ($panel['target'] === 'conversation') data-conversation-id="{{ $panel['id'] }}" @else data-channel-id="{{ $panel['id'] }}" @endif
+    data-history-url="{{ $panel['historyUrl'] }}"
+    data-older-cursor="{{ $feed->olderCursor }}"
+    data-viewer-id="{{ $viewerId }}"
+    data-blocked-user-ids="{{ json_encode(array_values($blockedUserIds ?? [])) }}"
+    data-viewer-role-ids="{{ json_encode(array_values($viewerRoleIds ?? [])) }}"
+    data-reaction-emoji="{{ json_encode(\App\Support\Reactions::QUICK, JSON_UNESCAPED_UNICODE) }}"
+    @if ($canManageMessages) data-can-manage-messages @endif
+    @if ($canSendMessages) data-can-send-messages @endif
+    @if ($panel['pinsUrl']) data-pins-url="{{ $panel['pinsUrl'] }}" @endif
+    data-broadcast-channel="{{ $panel['broadcastChannel'] }}"
+    data-typing-channel="{{ $panel['typingChannel'] }}"
+    @if ($panel['readUrl'] ?? null) data-read-url="{{ $panel['readUrl'] }}" @endif
 >
-    @if ($messagesEnabled && $panel['pinsUrl'])
+    @if ($panel['pinsUrl'])
         {{--
             Pinned messages panel, filled by the script from
             data-pins-url (PinController::index), newest pin first.
@@ -88,34 +84,30 @@
                 @include($panel['start'])
             </div>
 
-            @if ($messagesEnabled)
-                <div role="status" class="px-4 py-2 text-center text-sm text-fg-subtle" data-history-status hidden>
-                    <span data-history-loading>Loading older messages…</span>
-                    <span data-history-error hidden>
-                        Older messages could not be loaded.
-                        <button type="button" class="text-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5865f2]" data-history-retry>Try again</button>
-                    </span>
-                </div>
+            <div role="status" class="px-4 py-2 text-center text-sm text-fg-subtle" data-history-status hidden>
+                <span data-history-loading>Loading older messages…</span>
+                <span data-history-error hidden>
+                    Older messages could not be loaded.
+                    <button type="button" class="text-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5865f2]" data-history-retry>Try again</button>
+                </span>
+            </div>
 
-                {{-- Not a live region: new messages are announced in [data-message-announcer] below. --}}
-                <ol role="log" aria-live="off" aria-label="Messages in {{ $panel['label'] }}" data-message-list>
-                    @foreach ($feed->messages as $message)
-                        @include('messages.item')
-                    @endforeach
-                </ol>
-            @endif
+            {{-- Not a live region: new messages are announced in [data-message-announcer] below. --}}
+            <ol role="log" aria-live="off" aria-label="Messages in {{ $panel['label'] }}" data-message-list>
+                @foreach ($feed->messages as $message)
+                    @include('messages.item')
+                @endforeach
+            </ol>
         </div>
     </div>
 
-    @if ($messagesEnabled)
-        <button
-            type="button"
-            class="absolute left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#5865f2] px-4 py-1.5 text-sm font-medium text-white shadow-lg hover:bg-[#4752c4] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            style="bottom: 6rem"
-            data-jump-latest
-            hidden
-        >Jump to latest <span data-jump-latest-count></span></button>
-    @endif
+    <button
+        type="button"
+        class="absolute left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#5865f2] px-4 py-1.5 text-sm font-medium text-white shadow-lg hover:bg-[#4752c4] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        style="bottom: 6rem"
+        data-jump-latest
+        hidden
+    >Jump to latest <span data-jump-latest-count></span></button>
 
     @if ($canSendMessages)
         {{--
@@ -209,14 +201,12 @@
             </div>
             <p id="message-error" role="alert" class="mt-1 text-sm text-danger-fg @unless ($messageError) hidden @endunless" data-message-error>{{ $messageError }}</p>
         </form>
-    @elseif ($messagesEnabled && ($panel['readOnlyNotice'] ?? null))
+    @elseif ($panel['readOnlyNotice'] ?? null)
         <p class="mx-4 mb-1 rounded-lg bg-surface-2 px-4 py-3 text-sm text-fg-subtle" data-read-only-notice>{{ $panel['readOnlyNotice'] }}</p>
     @endif
 
-    @if ($messagesEnabled)
-        {{-- Filled by typing-indicator.js; empty (but keeping its height) while nobody types. --}}
-        <p class="h-6 truncate px-4 pb-1 text-xs leading-5 text-fg-muted" aria-live="polite" data-typing-indicator></p>
-        {{-- New messages from others, one line each, for screen readers (resources/js/live-announcer.js). --}}
-        <div class="sr-only" aria-live="polite" aria-relevant="additions" data-message-announcer></div>
-    @endif
+    {{-- Filled by typing-indicator.js; empty (but keeping its height) while nobody types. --}}
+    <p class="h-6 truncate px-4 pb-1 text-xs leading-5 text-fg-muted" aria-live="polite" data-typing-indicator></p>
+    {{-- New messages from others, one line each, for screen readers (resources/js/live-announcer.js). --}}
+    <div class="sr-only" aria-live="polite" aria-relevant="additions" data-message-announcer></div>
 </section>
